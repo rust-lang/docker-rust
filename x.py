@@ -1,45 +1,54 @@
 #!/usr/bin/env python3
 
 import argparse
-from collections import namedtuple
-from typing import NamedTuple
-from urllib import request
 import os
 import subprocess
 import tomllib
+from collections import namedtuple
+from typing import NamedTuple
+from urllib import request
+
 
 def load_versions():
     with open("versions.toml", "rb") as f:
         versions = tomllib.load(f)
-        rust_version = versions['rust']
-        rustup_version = versions['rustup']
+        rust_version = versions["rust"]
+        rustup_version = versions["rustup"]
     return rust_version, rustup_version
+
 
 def write_versions(rust_version, rustup_version):
     with open("versions.toml", "w") as f:
         f.write(f'rust = "{rust_version}"\n')
         f.write(f'rustup = "{rustup_version}"\n')
 
+
 rust_version, rustup_version = load_versions()
 Channel = namedtuple("Channel", ["name", "rust_version"])
 stable = Channel("stable", rust_version)
 nightly = Channel("nightly", "nightly")
-supported_channels = [
-    stable,
-    nightly
-]
+supported_channels = [stable, nightly]
 
 DebianArch = namedtuple("DebianArch", ["bashbrew", "dpkg", "qemu", "rust"])
 
 debian_arches = {
     "amd64": DebianArch("amd64", "amd64", "linux/amd64", "x86_64-unknown-linux-gnu"),
-    "arm32v7": DebianArch("arm32v7", "armhf", "linux/arm/v7", "armv7-unknown-linux-gnueabihf"),
-    "arm64v8": DebianArch("arm64v8", "arm64", "linux/arm64", "aarch64-unknown-linux-gnu"),
+    "arm32v7": DebianArch(
+        "arm32v7", "armhf", "linux/arm/v7", "armv7-unknown-linux-gnueabihf"
+    ),
+    "arm64v8": DebianArch(
+        "arm64v8", "arm64", "linux/arm64", "aarch64-unknown-linux-gnu"
+    ),
     "i386": DebianArch("i386", "i386", "linux/386", "i686-unknown-linux-gnu"),
-    "ppc64le": DebianArch("ppc64le", "ppc64el", "linux/ppc64le", "powerpc64le-unknown-linux-gnu"),
-    "riscv64": DebianArch("riscv64", "riscv64", "linux/riscv64", "riscv64gc-unknown-linux-gnu"),
+    "ppc64le": DebianArch(
+        "ppc64le", "ppc64el", "linux/ppc64le", "powerpc64le-unknown-linux-gnu"
+    ),
+    "riscv64": DebianArch(
+        "riscv64", "riscv64", "linux/riscv64", "riscv64gc-unknown-linux-gnu"
+    ),
     "s390x": DebianArch("s390x", "s390x", "linux/s390x", "s390x-unknown-linux-gnu"),
 }
+
 
 class DebianRelease(NamedTuple):
     name: str
@@ -50,9 +59,14 @@ class DebianRelease(NamedTuple):
     def arches(self) -> list[DebianArch]:
         return [debian_arches[name] for name in self.arch_names]
 
+
 debian_releases = [
     DebianRelease("bookworm", ["amd64", "arm32v7", "arm64v8", "i386", "ppc64le"]),
-    DebianRelease("trixie", ["amd64", "arm32v7", "arm64v8", "i386", "ppc64le", "s390x", "riscv64"], is_latest=True),
+    DebianRelease(
+        "trixie",
+        ["amd64", "arm32v7", "arm64v8", "i386", "ppc64le", "s390x", "riscv64"],
+        is_latest=True,
+    ),
 ]
 
 AlpineArch = namedtuple("AlpineArch", ["bashbrew", "apk", "qemu", "rust"])
@@ -82,6 +96,7 @@ ubuntu_arches = [
     UbuntuArch("s390x", "s390x", "linux/s390x", "s390x-unknown-linux-gnu"),
 ]
 
+
 class UbuntuRelease(NamedTuple):
     name: str
     version: str
@@ -97,20 +112,24 @@ class UbuntuRelease(NamedTuple):
             if not (arch.bashbrew == "riscv64" and ver >= (25, 10))
         ]
 
+
 ubuntu_releases = [
     UbuntuRelease("jammy", "22.04"),
     UbuntuRelease("noble", "24.04"),
     UbuntuRelease("resolute", "26.04", is_latest=True),
 ]
 
+
 def rustup_hash(arch):
     url = f"https://static.rust-lang.org/rustup/archive/{rustup_version}/{arch}/rustup-init.sha256"
     with request.urlopen(url) as f:
-        return f.read().decode('utf-8').split()[0]
+        return f.read().decode("utf-8").split()[0]
+
 
 def read_file(file):
     with open(file, "r") as f:
         return f.read()
+
 
 def write_file(file, contents):
     dir = os.path.dirname(file)
@@ -118,6 +137,7 @@ def write_file(file, contents):
         os.makedirs(dir)
     with open(file, "w") as f:
         f.write(contents)
+
 
 def update_debian():
     for release in debian_releases:
@@ -143,6 +163,7 @@ def update_debian():
                 f"{channel.name}/{release.name}/slim/Dockerfile",
             )
 
+
 def update_alpine():
     arch_cases_str = arch_cases_start("$(apk --print-arch)")
     for arch in alpine_arches:
@@ -158,6 +179,7 @@ def update_alpine():
                 arch_cases_str,
                 f"{channel.name}/alpine{version}/Dockerfile",
             )
+
 
 def update_ubuntu():
     for release in ubuntu_releases:
@@ -175,19 +197,22 @@ def update_ubuntu():
                 f"{channel.name}/ubuntu/{release.version}/Dockerfile",
             )
 
+
 def arch_cases_start(arch_cmd):
     start = f'arch="{arch_cmd}"; \\\n'
     start += '    case "$arch" in \\\n'
     return start
 
+
 def arch_cases_end():
-    end = ''
-    end += '        *) \\\n'
+    end = ""
+    end += "        *) \\\n"
     end += '            echo >&2 "unsupported architecture: $arch"; \\\n'
-    end += '            exit 1; \\\n'
-    end += '            ;; \\\n'
-    end += '    esac'
+    end += "            exit 1; \\\n"
+    end += "            ;; \\\n"
+    end += "    esac"
     return end
+
 
 def arch_case(distro_arch, rust_arch):
     rustup_sha256 = rustup_hash(rust_arch)
@@ -197,13 +222,8 @@ def arch_case(distro_arch, rust_arch):
     arch_case_str += "            ;; \\\n"
     return arch_case_str
 
-def render_template(
-    template_path,
-    rust_version,
-    docker_tag,
-    arch_cases,
-    rendered_path
-):
+
+def render_template(template_path, rust_version, docker_tag, arch_cases, rendered_path):
     if rust_version == "nightly":
         rust_version_arg = "ARG RUST_VERSION=nightly\n"
         rust_version_value = "${RUST_VERSION}"
@@ -213,8 +233,7 @@ def render_template(
 
     template = read_file(template_path)
     rendered = (
-        template
-        .replace("%%TAG%%", docker_tag)
+        template.replace("%%TAG%%", docker_tag)
         # We match with `\n` here so that the line is removed entirely if the argument is not needed
         .replace("%%RUST-VERSION-ARG%%\n", rust_version_arg)
         .replace("%%RUST-VERSION-VALUE%%", rust_version_value)
@@ -223,13 +242,20 @@ def render_template(
     )
     write_file(rendered_path, rendered)
 
+
 def update_ci():
     file = ".github/workflows/ci.yml"
     config = read_file(file)
 
     marker = "#RUST_VERSION\n"
     split = config.split(marker)
-    rendered = split[0] + marker + f"      RUST_VERSION: {stable.rust_version}\n" + marker + split[2]
+    rendered = (
+        split[0]
+        + marker
+        + f"      RUST_VERSION: {stable.rust_version}\n"
+        + marker
+        + split[2]
+    )
 
     versions = ""
     for release in debian_releases:
@@ -250,6 +276,7 @@ def update_ci():
     split = rendered.split(marker)
     rendered = split[0] + marker + versions + marker + split[2]
     write_file(file, rendered)
+
 
 def update_mirror_stable_ci():
     file = ".github/workflows/mirror_stable.yml"
@@ -382,20 +409,24 @@ def update_nightly_ci():
     rendered = split[0] + marker + versions + marker + split[2]
     write_file(file, rendered)
 
+
 def file_commit(file):
-    return subprocess.run(
-            ["git", "log", "-1", "--format=%H", "HEAD", "--", file],
-            capture_output = True) \
-        .stdout \
-        .decode('utf-8') \
+    return (
+        subprocess.run(
+            ["git", "log", "-1", "--format=%H", "HEAD", "--", file], capture_output=True
+        )
+        .stdout.decode("utf-8")
         .strip()
+    )
+
 
 def version_tags():
     parts = stable.rust_version.split(".")
     tags = []
     for i in range(len(parts)):
-        tags.append(".".join(parts[:i + 1]))
+        tags.append(".".join(parts[: i + 1]))
     return tags
+
 
 def single_library(tags, architectures, dir):
     return f"""
@@ -404,6 +435,7 @@ Architectures: {", ".join(architectures)}
 GitCommit: {file_commit(os.path.join(dir, "Dockerfile"))}
 Directory: {dir}
 """
+
 
 def generate_stackbrew_library():
     commit = file_commit("x.py")
@@ -431,9 +463,8 @@ GitFetch: refs/heads/main
         bashbrews = [a.bashbrew for a in release.arches]
 
         library += single_library(
-                tags,
-                bashbrews,
-                os.path.join(stable.name, release.name))
+            tags, bashbrews, os.path.join(stable.name, release.name)
+        )
 
         tags = []
         for version_tag in version_tags():
@@ -445,9 +476,8 @@ GitFetch: refs/heads/main
             tags.append("slim")
 
         library += single_library(
-                tags,
-                bashbrews,
-                os.path.join(stable.name, release.name, "slim"))
+            tags, bashbrews, os.path.join(stable.name, release.name, "slim")
+        )
 
     for release in ubuntu_releases:
         aliases = [f"ubuntu-{release.name}", f"ubuntu-{release.version}"]
@@ -462,9 +492,8 @@ GitFetch: refs/heads/main
         bashbrews = [a.bashbrew for a in release.arches]
 
         library += single_library(
-                tags,
-                bashbrews,
-                os.path.join(stable.name, "ubuntu", release.version))
+            tags, bashbrews, os.path.join(stable.name, "ubuntu", release.version)
+        )
     for version in alpine_versions:
         tags = []
         for version_tag in version_tags():
@@ -478,19 +507,25 @@ GitFetch: refs/heads/main
         library += single_library(
             tags,
             [a.bashbrew for a in alpine_arches],
-            os.path.join(stable.name, f"alpine{version}"))
+            os.path.join(stable.name, f"alpine{version}"),
+        )
 
     print(library)
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    subparsers = parser.add_subparsers(dest='subcommand', required=True)
+    subparsers = parser.add_subparsers(dest="subcommand", required=True)
 
-    update_parser = subparsers.add_parser('update')
-    update_parser.add_argument('--rust', metavar='VERSION', dest='rust', action='store')
-    update_parser.add_argument('--rustup', metavar='VERSION', dest='rustup', action='store')
+    update_parser = subparsers.add_parser("update")
+    update_parser.add_argument("--rust", metavar="VERSION", dest="rust", action="store")
+    update_parser.add_argument(
+        "--rustup", metavar="VERSION", dest="rustup", action="store"
+    )
 
-    generate_stackbrew_library_parser = subparsers.add_parser('generate-stackbrew-library')
+    generate_stackbrew_library_parser = subparsers.add_parser(
+        "generate-stackbrew-library"
+    )
 
     args = parser.parse_args()
     if args.subcommand == "update":
