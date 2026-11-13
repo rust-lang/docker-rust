@@ -44,6 +44,25 @@ jobs:
             tags: |
               nightly-trixie-slim
               nightly-slim
+          - name: ubuntu-22.04
+            context: nightly/ubuntu/22.04
+            platforms: linux/amd64,linux/arm64,linux/ppc64le,linux/riscv64,linux/s390x
+            tags: |
+              nightly-ubuntu-jammy
+              nightly-ubuntu-22.04
+          - name: ubuntu-24.04
+            context: nightly/ubuntu/24.04
+            platforms: linux/amd64,linux/arm64,linux/ppc64le,linux/riscv64,linux/s390x
+            tags: |
+              nightly-ubuntu-noble
+              nightly-ubuntu-24.04
+          - name: ubuntu-26.04
+            context: nightly/ubuntu/26.04
+            platforms: linux/amd64,linux/arm64,linux/ppc64le,linux/s390x
+            tags: |
+              nightly-ubuntu-resolute
+              nightly-ubuntu-26.04
+              nightly-ubuntu
           - name: alpine3.21
             context: nightly/alpine3.21
             platforms: linux/amd64,linux/arm64,linux/ppc64le,linux/riscv64
