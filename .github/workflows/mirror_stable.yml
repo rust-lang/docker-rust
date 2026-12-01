@@ -16,6 +16,7 @@ jobs:
       # Needed to write to the ghcr.io registry
       packages: write
     strategy:
+      fail-fast: false
       matrix:
         include:
 #VERSIONS
