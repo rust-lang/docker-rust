@@ -66,7 +66,6 @@ alpine_arches = [
 
 latest_alpine_version = "3.24"
 alpine_versions = [
-    "3.21",
     "3.22",
     "3.23",
     latest_alpine_version,

@@ -63,11 +63,6 @@ jobs:
               nightly-ubuntu-resolute
               nightly-ubuntu-26.04
               nightly-ubuntu
-          - name: alpine3.21
-            context: nightly/alpine3.21
-            platforms: linux/amd64,linux/arm64,linux/ppc64le,linux/riscv64
-            tags: |
-              nightly-alpine3.21
           - name: alpine3.22
             context: nightly/alpine3.22
             platforms: linux/amd64,linux/arm64,linux/ppc64le,linux/riscv64
