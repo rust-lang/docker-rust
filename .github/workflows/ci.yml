@@ -38,6 +38,8 @@ jobs:
             variant: alpine3.23
           - name: alpine3.24
             variant: alpine3.24
+          - name: alpine3.25
+            variant: alpine3.25
           - name: ubuntu-22.04
             variant: ubuntu/22.04
           - name: ubuntu-24.04
