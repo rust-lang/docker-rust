@@ -32,14 +32,14 @@ jobs:
             variant: trixie
           - name: slim-trixie
             variant: trixie/slim
-          - name: alpine3.21
-            variant: alpine3.21
           - name: alpine3.22
             variant: alpine3.22
           - name: alpine3.23
             variant: alpine3.23
           - name: alpine3.24
             variant: alpine3.24
+          - name: alpine3.25
+            variant: alpine3.25
 #VERSIONS
     name: ${{ matrix.name }}
     steps:
