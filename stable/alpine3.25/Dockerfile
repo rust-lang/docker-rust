@@ -1,4 +1,4 @@
-FROM alpine:3.21
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.source=https://github.com/rust-lang/docker-rust
 
@@ -7,11 +7,10 @@ RUN apk add --no-cache \
         musl-dev \
         gcc
 
-ARG RUST_VERSION=nightly
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/cargo/bin:$PATH \
-    RUST_VERSION=${RUST_VERSION}
+    RUST_VERSION=1.100.1
 
 RUN set -eux; \
     \
