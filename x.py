@@ -59,6 +59,27 @@ class DebianRelease(NamedTuple):
     def arches(self) -> list[DebianArch]:
         return [debian_arches[name] for name in self.arch_names]
 
+    def tags(self) -> list[str]:
+        tags = []
+        for version_tag in version_tags():
+            tags.append(f"{version_tag}-{self.name}")
+        tags.append(self.name)
+        if self.is_latest:
+            tags.extend(version_tags())
+            tags.append("latest")
+        return tags
+
+    def slim_tags(self) -> list[str]:
+        tags = []
+        for version_tag in version_tags():
+            tags.append(f"{version_tag}-slim-{self.name}")
+        tags.append(f"slim-{self.name}")
+        if self.is_latest:
+            for version_tag in version_tags():
+                tags.append(f"{version_tag}-slim")
+            tags.append("slim")
+        return tags
+
 
 debian_releases = [
     DebianRelease("bookworm", ["amd64", "arm32v7", "arm64v8", "i386", "ppc64le"]),
@@ -320,32 +341,14 @@ def update_mirror_stable_ci():
         for tag in tags:
             versions += f"              {tag}\n"
     for release in debian_releases:
-        tags = []
-        for version_tag in version_tags():
-            tags.append(f"{version_tag}-{release.name}")
-        tags.append(release.name)
-        if release.is_latest:
-            for version_tag in version_tags():
-                tags.append(version_tag)
-            tags.append("latest")
-
         versions += f"          - name: {release.name}\n"
         versions += "            tags: |\n"
-        for tag in tags:
+        for tag in release.tags():
             versions += f"              {tag}\n"
-
-        tags = []
-        for version_tag in version_tags():
-            tags.append(f"{version_tag}-slim-{release.name}")
-        tags.append(f"slim-{release.name}")
-        if release.is_latest:
-            for version_tag in version_tags():
-                tags.append(f"{version_tag}-slim")
-            tags.append("slim")
 
         versions += f"          - name: slim-{release.name}\n"
         versions += "            tags: |\n"
-        for tag in tags:
+        for tag in release.slim_tags():
             versions += f"              {tag}\n"
 
     marker = "#VERSIONS\n"
@@ -460,31 +463,16 @@ GitFetch: refs/heads/main
 """
 
     for release in debian_releases:
-        tags = []
-        for version_tag in version_tags():
-            tags.append(f"{version_tag}-{release.name}")
-        tags.append(release.name)
-        if release.is_latest:
-            tags.extend(version_tags())
-            tags.append("latest")
-
         bashbrews = [a.bashbrew for a in release.arches]
 
         library += single_library(
-            tags, bashbrews, os.path.join(stable.name, release.name)
+            release.tags(), bashbrews, os.path.join(stable.name, release.name)
         )
 
-        tags = []
-        for version_tag in version_tags():
-            tags.append(f"{version_tag}-slim-{release.name}")
-        tags.append(f"slim-{release.name}")
-        if release.is_latest:
-            for version_tag in version_tags():
-                tags.append(f"{version_tag}-slim")
-            tags.append("slim")
-
         library += single_library(
-            tags, bashbrews, os.path.join(stable.name, release.name, "slim")
+            release.slim_tags(),
+            bashbrews,
+            os.path.join(stable.name, release.name, "slim"),
         )
 
     for release in ubuntu_releases:
