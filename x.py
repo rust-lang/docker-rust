@@ -83,6 +83,17 @@ class AlpineRelease(NamedTuple):
     version: str
     is_latest: bool = False
 
+    def tags(self) -> list[str]:
+        tags = []
+        for version_tag in version_tags():
+            tags.append(f"{version_tag}-alpine{self.version}")
+        tags.append(f"alpine{self.version}")
+        if self.is_latest:
+            for version_tag in version_tags():
+                tags.append(f"{version_tag}-alpine")
+            tags.append("alpine")
+        return tags
+
 
 alpine_releases = [
     AlpineRelease("3.22"),
@@ -289,18 +300,9 @@ def update_mirror_stable_ci():
 
     versions = ""
     for release in alpine_releases:
-        tags = []
-        for version_tag in version_tags():
-            tags.append(f"{version_tag}-alpine{release.version}")
-        tags.append(f"alpine{release.version}")
-        if release.is_latest:
-            for version_tag in version_tags():
-                tags.append(f"{version_tag}-alpine")
-            tags.append("alpine")
-
         versions += f"          - name: alpine{release.version}\n"
         versions += "            tags: |\n"
-        for tag in tags:
+        for tag in release.tags():
             versions += f"              {tag}\n"
 
     for release in ubuntu_releases:
@@ -501,17 +503,8 @@ GitFetch: refs/heads/main
             tags, bashbrews, os.path.join(stable.name, "ubuntu", release.version)
         )
     for release in alpine_releases:
-        tags = []
-        for version_tag in version_tags():
-            tags.append(f"{version_tag}-alpine{release.version}")
-        tags.append(f"alpine{release.version}")
-        if release.is_latest:
-            for version_tag in version_tags():
-                tags.append(f"{version_tag}-alpine")
-            tags.append("alpine")
-
         library += single_library(
-            tags,
+            release.tags(),
             [a.bashbrew for a in alpine_arches],
             os.path.join(stable.name, f"alpine{release.version}"),
         )
