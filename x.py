@@ -52,6 +52,7 @@ debian_arches = {
 
 class DebianRelease(NamedTuple):
     name: str
+    version: str
     arch_names: list[str]
     is_latest: bool = False
 
@@ -88,9 +89,10 @@ class DebianRelease(NamedTuple):
 
 
 debian_releases = [
-    DebianRelease("bookworm", ["amd64", "arm32v7", "arm64v8", "i386", "ppc64le"]),
+    DebianRelease("bookworm", "12", ["amd64", "arm32v7", "arm64v8", "i386", "ppc64le"]),
     DebianRelease(
         "trixie",
+        "13",
         ["amd64", "arm32v7", "arm64v8", "i386", "ppc64le", "s390x", "riscv64"],
         is_latest=True,
     ),
