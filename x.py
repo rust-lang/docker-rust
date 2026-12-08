@@ -64,11 +64,11 @@ alpine_arches = [
     AlpineArch("riscv64", "riscv64", "linux/riscv64", "riscv64gc-unknown-linux-musl"),
 ]
 
-latest_alpine_version = "3.24"
+latest_alpine_version = "3.25"
 alpine_versions = [
-    "3.21",
     "3.22",
     "3.23",
+    "3.24",
     latest_alpine_version,
 ]
 
