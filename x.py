@@ -160,6 +160,9 @@ class UbuntuRelease(NamedTuple):
             tags.append(alias)
         return tags
 
+    def folder(self, rust_channel: Channel) -> str:
+        return f"{rust_channel.name}/ubuntu/{self.version}"
+
 
 ubuntu_releases = [
     UbuntuRelease("jammy", "22.04"),
@@ -242,7 +245,7 @@ def update_ubuntu():
                 channel.rust_version,
                 release.name,
                 arch_cases_str,
-                f"{channel.name}/ubuntu/{release.version}/Dockerfile",
+                f"{release.folder(channel)}/Dockerfile",
             )
 
 
@@ -318,7 +321,7 @@ def update_ci():
 
     for release in ubuntu_releases:
         versions += f"          - name: ubuntu-{release.version}\n"
-        versions += f"            context: {stable.name}/ubuntu/{release.version}\n"
+        versions += f"            context: {release.folder(stable)}\n"
 
     marker = "#VERSIONS\n"
     split = rendered.split(marker)
@@ -396,7 +399,7 @@ def update_nightly_ci():
             tags.append("nightly-ubuntu")
 
         versions += f"          - name: ubuntu-{release.version}\n"
-        versions += f"            context: nightly/ubuntu/{release.version}\n"
+        versions += f"            context: {release.folder(nightly)}\n"
         versions += f"            platforms: {platforms}\n"
         versions += "            tags: |\n"
         for tag in tags:
@@ -483,7 +486,7 @@ GitFetch: refs/heads/main
         library += single_library(
             release.tags(),
             bashbrews,
-            os.path.join(stable.name, "ubuntu", release.version),
+            release.folder(stable),
         )
     for release in alpine_releases:
         library += single_library(
