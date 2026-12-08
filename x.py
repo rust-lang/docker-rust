@@ -116,7 +116,7 @@ class AlpineRelease(NamedTuple):
         return tags
 
     def folder(self, rust_channel: Channel) -> str:
-        return f"{rust_channel.name}/alpine{self.version}"
+        return f"{rust_channel.name}/alpine/{self.version}"
 
 
 alpine_releases = [

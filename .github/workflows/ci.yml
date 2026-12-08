@@ -33,13 +33,13 @@ jobs:
           - name: slim-trixie
             context: stable/trixie/slim
           - name: alpine3.22
-            context: stable/alpine3.22
+            context: stable/alpine/3.22
           - name: alpine3.23
-            context: stable/alpine3.23
+            context: stable/alpine/3.23
           - name: alpine3.24
-            context: stable/alpine3.24
+            context: stable/alpine/3.24
           - name: alpine3.25
-            context: stable/alpine3.25
+            context: stable/alpine/3.25
           - name: ubuntu-22.04
             context: stable/ubuntu/22.04
           - name: ubuntu-24.04
