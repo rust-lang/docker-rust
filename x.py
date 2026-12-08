@@ -308,17 +308,17 @@ def update_ci():
     versions = ""
     for release in debian_releases:
         versions += f"          - name: {release.name}\n"
-        versions += f"            variant: {release.name}\n"
+        versions += f"            context: {stable.name}/{release.name}\n"
         versions += f"          - name: slim-{release.name}\n"
-        versions += f"            variant: {release.name}/slim\n"
+        versions += f"            context: {stable.name}/{release.name}/slim\n"
 
     for release in alpine_releases:
         versions += f"          - name: alpine{release.version}\n"
-        versions += f"            variant: alpine{release.version}\n"
+        versions += f"            context: {stable.name}/alpine{release.version}\n"
 
     for release in ubuntu_releases:
         versions += f"          - name: ubuntu-{release.version}\n"
-        versions += f"            variant: ubuntu/{release.version}\n"
+        versions += f"            context: {stable.name}/ubuntu/{release.version}\n"
 
     marker = "#VERSIONS\n"
     split = rendered.split(marker)
