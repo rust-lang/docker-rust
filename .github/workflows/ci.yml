@@ -25,32 +25,32 @@ jobs:
         include:
 #VERSIONS
           - name: bookworm
-            variant: bookworm
+            context: stable/debian/12
           - name: slim-bookworm
-            variant: bookworm/slim
+            context: stable/debian/12/slim
           - name: trixie
-            variant: trixie
+            context: stable/debian/13
           - name: slim-trixie
-            variant: trixie/slim
+            context: stable/debian/13/slim
           - name: alpine3.22
-            variant: alpine3.22
+            context: stable/alpine/3.22
           - name: alpine3.23
-            variant: alpine3.23
+            context: stable/alpine/3.23
           - name: alpine3.24
-            variant: alpine3.24
+            context: stable/alpine/3.24
           - name: alpine3.25
-            variant: alpine3.25
+            context: stable/alpine/3.25
           - name: ubuntu-22.04
-            variant: ubuntu/22.04
+            context: stable/ubuntu/22.04
           - name: ubuntu-24.04
-            variant: ubuntu/24.04
+            context: stable/ubuntu/24.04
           - name: ubuntu-26.04
-            variant: ubuntu/26.04
+            context: stable/ubuntu/26.04
 #VERSIONS
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - run: git clone https://github.com/docker-library/official-images.git ~/official-images
-      - run: docker build -t rust:$RUST_VERSION-${{ matrix.name }} stable/${{ matrix.variant }}
+      - run: docker build -t rust:$RUST_VERSION-${{ matrix.name }} ${{ matrix.context }}
       - run: ~/official-images/test/run.sh rust:$RUST_VERSION-${{ matrix.name }}
       - run: docker images
