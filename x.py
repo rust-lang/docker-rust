@@ -413,7 +413,9 @@ def update_nightly_ci():
 def file_commit(file):
     return (
         subprocess.run(
-            ["git", "log", "-1", "--format=%H", "HEAD", "--", file], capture_output=True
+            ["git", "log", "-1", "--format=%H", "HEAD", "--", file],
+            check=False,
+            capture_output=True,
         )
         .stdout.decode("utf-8")
         .strip()
@@ -456,8 +458,7 @@ GitFetch: refs/heads/main
             tags.append(f"{version_tag}-{release.name}")
         tags.append(release.name)
         if release.is_latest:
-            for version_tag in version_tags():
-                tags.append(version_tag)
+            tags.extend(version_tags())
             tags.append("latest")
 
         bashbrews = [a.bashbrew for a in release.arches]
