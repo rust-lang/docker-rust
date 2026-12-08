@@ -80,6 +80,12 @@ class DebianRelease(NamedTuple):
             tags.append("slim")
         return tags
 
+    def folder(self, rust_channel: Channel) -> str:
+        return f"{rust_channel.name}/{self.name}"
+
+    def slim_folder(self, rust_channel: Channel) -> str:
+        return f"{self.folder(rust_channel)}/slim"
+
 
 debian_releases = [
     DebianRelease("bookworm", ["amd64", "arm32v7", "arm64v8", "i386", "ppc64le"]),
@@ -206,7 +212,7 @@ def update_debian():
                 channel.rust_version,
                 release.name,
                 arch_cases_str,
-                f"{channel.name}/{release.name}/Dockerfile",
+                f"{release.folder(channel)}/Dockerfile",
             )
 
             render_template(
@@ -214,7 +220,7 @@ def update_debian():
                 channel.rust_version,
                 release.name,
                 arch_cases_str,
-                f"{channel.name}/{release.name}/slim/Dockerfile",
+                f"{release.slim_folder(channel)}/Dockerfile",
             )
 
 
@@ -314,9 +320,9 @@ def update_ci():
     versions = ""
     for release in debian_releases:
         versions += f"          - name: {release.name}\n"
-        versions += f"            context: {stable.name}/{release.name}\n"
+        versions += f"            context: {release.folder(stable)}\n"
         versions += f"          - name: slim-{release.name}\n"
-        versions += f"            context: {stable.name}/{release.name}/slim\n"
+        versions += f"            context: {release.slim_folder(stable)}\n"
 
     for release in alpine_releases:
         versions += f"          - name: alpine{release.version}\n"
@@ -378,14 +384,14 @@ def update_nightly_ci():
             tags.append("nightly")
 
         versions += f"          - name: {release.name}\n"
-        versions += f"            context: nightly/{release.name}\n"
+        versions += f"            context: {release.folder(nightly)}\n"
         versions += f"            platforms: {platforms}\n"
         versions += "            tags: |\n"
         for tag in tags:
             versions += f"              {tag}\n"
 
         versions += f"          - name: slim-{release.name}\n"
-        versions += f"            context: nightly/{release.name}/slim\n"
+        versions += f"            context: {release.slim_folder(nightly)}\n"
         versions += f"            platforms: {platforms}\n"
         versions += "            tags: |\n"
         for tag in tags:
@@ -473,14 +479,12 @@ GitFetch: refs/heads/main
     for release in debian_releases:
         bashbrews = [a.bashbrew for a in release.arches]
 
-        library += single_library(
-            release.tags(), bashbrews, os.path.join(stable.name, release.name)
-        )
+        library += single_library(release.tags(), bashbrews, release.folder(stable))
 
         library += single_library(
             release.slim_tags(),
             bashbrews,
-            os.path.join(stable.name, release.name, "slim"),
+            f"{release.slim_folder(stable)}",
         )
 
     for release in ubuntu_releases:
