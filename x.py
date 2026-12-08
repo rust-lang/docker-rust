@@ -149,6 +149,17 @@ class UbuntuRelease(NamedTuple):
             if not (arch.bashbrew == "riscv64" and ver >= (25, 10))
         ]
 
+    def tags(self) -> list[str]:
+        aliases = [f"ubuntu-{self.name}", f"ubuntu-{self.version}"]
+        if self.is_latest:
+            aliases.append("ubuntu")
+
+        tags = []
+        for alias in aliases:
+            tags.extend(f"{version_tag}-{alias}" for version_tag in version_tags())
+            tags.append(alias)
+        return tags
+
 
 ubuntu_releases = [
     UbuntuRelease("jammy", "22.04"),
@@ -327,18 +338,9 @@ def update_mirror_stable_ci():
             versions += f"              {tag}\n"
 
     for release in ubuntu_releases:
-        aliases = [f"ubuntu-{release.name}", f"ubuntu-{release.version}"]
-        if release.is_latest:
-            aliases.append("ubuntu")
-
-        tags = []
-        for alias in aliases:
-            tags.extend(f"{version_tag}-{alias}" for version_tag in version_tags())
-            tags.append(alias)
-
         versions += f"          - name: ubuntu-{release.version}\n"
         versions += "            tags: |\n"
-        for tag in tags:
+        for tag in release.tags():
             versions += f"              {tag}\n"
     for release in debian_releases:
         versions += f"          - name: {release.name}\n"
@@ -476,19 +478,12 @@ GitFetch: refs/heads/main
         )
 
     for release in ubuntu_releases:
-        aliases = [f"ubuntu-{release.name}", f"ubuntu-{release.version}"]
-        if release.is_latest:
-            aliases.append("ubuntu")
-
-        tags = []
-        for alias in aliases:
-            tags.extend(f"{version_tag}-{alias}" for version_tag in version_tags())
-            tags.append(alias)
-
         bashbrews = [a.bashbrew for a in release.arches]
 
         library += single_library(
-            tags, bashbrews, os.path.join(stable.name, "ubuntu", release.version)
+            release.tags(),
+            bashbrews,
+            os.path.join(stable.name, "ubuntu", release.version),
         )
     for release in alpine_releases:
         library += single_library(
