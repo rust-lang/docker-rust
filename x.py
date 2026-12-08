@@ -115,6 +115,9 @@ class AlpineRelease(NamedTuple):
             tags.append("alpine")
         return tags
 
+    def folder(self, rust_channel: Channel) -> str:
+        return f"{rust_channel.name}/alpine{self.version}"
+
 
 alpine_releases = [
     AlpineRelease("3.22"),
@@ -228,7 +231,7 @@ def update_alpine():
                 channel.rust_version,
                 release.version,
                 arch_cases_str,
-                f"{channel.name}/alpine{release.version}/Dockerfile",
+                f"{release.folder(channel)}/Dockerfile",
             )
 
 
@@ -317,7 +320,7 @@ def update_ci():
 
     for release in alpine_releases:
         versions += f"          - name: alpine{release.version}\n"
-        versions += f"            context: {stable.name}/alpine{release.version}\n"
+        versions += f"            context: {release.folder(stable)}\n"
 
     for release in ubuntu_releases:
         versions += f"          - name: ubuntu-{release.version}\n"
@@ -413,7 +416,7 @@ def update_nightly_ci():
             tags.append("nightly-alpine")
 
         versions += f"          - name: alpine{release.version}\n"
-        versions += f"            context: nightly/alpine{release.version}\n"
+        versions += f"            context: {release.folder(nightly)}\n"
         versions += f"            platforms: {platforms}\n"
         versions += "            tags: |\n"
         for tag in tags:
@@ -492,7 +495,7 @@ GitFetch: refs/heads/main
         library += single_library(
             release.tags(),
             [a.bashbrew for a in alpine_arches],
-            os.path.join(stable.name, f"alpine{release.version}"),
+            release.folder(stable),
         )
 
     print(library)
