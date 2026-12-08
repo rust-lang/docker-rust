@@ -82,7 +82,7 @@ class DebianRelease(NamedTuple):
         return tags
 
     def folder(self, rust_channel: Channel) -> str:
-        return f"{rust_channel.name}/{self.name}"
+        return f"{rust_channel.name}/debian/{self.version}"
 
     def slim_folder(self, rust_channel: Channel) -> str:
         return f"{self.folder(rust_channel)}/slim"

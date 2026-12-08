@@ -25,13 +25,13 @@ jobs:
         include:
 #VERSIONS
           - name: bookworm
-            context: stable/bookworm
+            context: stable/debian/12
           - name: slim-bookworm
-            context: stable/bookworm/slim
+            context: stable/debian/12/slim
           - name: trixie
-            context: stable/trixie
+            context: stable/debian/13
           - name: slim-trixie
-            context: stable/trixie/slim
+            context: stable/debian/13/slim
           - name: alpine3.22
             context: stable/alpine/3.22
           - name: alpine3.23
