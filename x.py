@@ -78,12 +78,17 @@ alpine_arches = [
     AlpineArch("riscv64", "riscv64", "linux/riscv64", "riscv64gc-unknown-linux-musl"),
 ]
 
-latest_alpine_version = "3.25"
-alpine_versions = [
-    "3.22",
-    "3.23",
-    "3.24",
-    latest_alpine_version,
+
+class AlpineRelease(NamedTuple):
+    version: str
+    is_latest: bool = False
+
+
+alpine_releases = [
+    AlpineRelease("3.22"),
+    AlpineRelease("3.23"),
+    AlpineRelease("3.24"),
+    AlpineRelease("3.25", is_latest=True),
 ]
 
 UbuntuArch = namedtuple("UbuntuArch", ["bashbrew", "dpkg", "qemu", "rust"])
@@ -170,14 +175,14 @@ def update_alpine():
         arch_cases_str += arch_case(arch.apk, arch.rust)
     arch_cases_str += arch_cases_end()
 
-    for version in alpine_versions:
+    for release in alpine_releases:
         for channel in supported_channels:
             render_template(
                 "Dockerfile-alpine.template",
                 channel.rust_version,
-                version,
+                release.version,
                 arch_cases_str,
-                f"{channel.name}/alpine{version}/Dockerfile",
+                f"{channel.name}/alpine{release.version}/Dockerfile",
             )
 
 
@@ -264,9 +269,9 @@ def update_ci():
         versions += f"          - name: slim-{release.name}\n"
         versions += f"            variant: {release.name}/slim\n"
 
-    for version in alpine_versions:
-        versions += f"          - name: alpine{version}\n"
-        versions += f"            variant: alpine{version}\n"
+    for release in alpine_releases:
+        versions += f"          - name: alpine{release.version}\n"
+        versions += f"            variant: alpine{release.version}\n"
 
     for release in ubuntu_releases:
         versions += f"          - name: ubuntu-{release.version}\n"
@@ -283,17 +288,17 @@ def update_mirror_stable_ci():
     config = read_file(file)
 
     versions = ""
-    for version in alpine_versions:
+    for release in alpine_releases:
         tags = []
         for version_tag in version_tags():
-            tags.append(f"{version_tag}-alpine{version}")
-        tags.append(f"alpine{version}")
-        if version == latest_alpine_version:
+            tags.append(f"{version_tag}-alpine{release.version}")
+        tags.append(f"alpine{release.version}")
+        if release.is_latest:
             for version_tag in version_tags():
                 tags.append(f"{version_tag}-alpine")
             tags.append("alpine")
 
-        versions += f"          - name: alpine{version}\n"
+        versions += f"          - name: alpine{release.version}\n"
         versions += "            tags: |\n"
         for tag in tags:
             versions += f"              {tag}\n"
@@ -390,15 +395,15 @@ def update_nightly_ci():
         for tag in tags:
             versions += f"              {tag}\n"
 
-    for version in alpine_versions:
+    for release in alpine_releases:
         platforms = ",".join(arch.qemu for arch in alpine_arches)
 
-        tags = [f"nightly-alpine{version}"]
-        if version == latest_alpine_version:
+        tags = [f"nightly-alpine{release.version}"]
+        if release.is_latest:
             tags.append("nightly-alpine")
 
-        versions += f"          - name: alpine{version}\n"
-        versions += f"            context: nightly/alpine{version}\n"
+        versions += f"          - name: alpine{release.version}\n"
+        versions += f"            context: nightly/alpine{release.version}\n"
         versions += f"            platforms: {platforms}\n"
         versions += "            tags: |\n"
         for tag in tags:
@@ -495,12 +500,12 @@ GitFetch: refs/heads/main
         library += single_library(
             tags, bashbrews, os.path.join(stable.name, "ubuntu", release.version)
         )
-    for version in alpine_versions:
+    for release in alpine_releases:
         tags = []
         for version_tag in version_tags():
-            tags.append(f"{version_tag}-alpine{version}")
-        tags.append(f"alpine{version}")
-        if version == latest_alpine_version:
+            tags.append(f"{version_tag}-alpine{release.version}")
+        tags.append(f"alpine{release.version}")
+        if release.is_latest:
             for version_tag in version_tags():
                 tags.append(f"{version_tag}-alpine")
             tags.append("alpine")
@@ -508,7 +513,7 @@ GitFetch: refs/heads/main
         library += single_library(
             tags,
             [a.bashbrew for a in alpine_arches],
-            os.path.join(stable.name, f"alpine{version}"),
+            os.path.join(stable.name, f"alpine{release.version}"),
         )
 
     print(library)
