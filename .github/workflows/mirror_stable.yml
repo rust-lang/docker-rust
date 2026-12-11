@@ -48,40 +48,6 @@ jobs:
               1.100-alpine
               1.100.1-alpine
               alpine
-          - name: ubuntu-22.04
-            tags: |
-              1-ubuntu-jammy
-              1.100-ubuntu-jammy
-              1.100.1-ubuntu-jammy
-              ubuntu-jammy
-              1-ubuntu-22.04
-              1.100-ubuntu-22.04
-              1.100.1-ubuntu-22.04
-              ubuntu-22.04
-          - name: ubuntu-24.04
-            tags: |
-              1-ubuntu-noble
-              1.100-ubuntu-noble
-              1.100.1-ubuntu-noble
-              ubuntu-noble
-              1-ubuntu-24.04
-              1.100-ubuntu-24.04
-              1.100.1-ubuntu-24.04
-              ubuntu-24.04
-          - name: ubuntu-26.04
-            tags: |
-              1-ubuntu-resolute
-              1.100-ubuntu-resolute
-              1.100.1-ubuntu-resolute
-              ubuntu-resolute
-              1-ubuntu-26.04
-              1.100-ubuntu-26.04
-              1.100.1-ubuntu-26.04
-              ubuntu-26.04
-              1-ubuntu
-              1.100-ubuntu
-              1.100.1-ubuntu
-              ubuntu
           - name: bookworm
             tags: |
               1-bookworm

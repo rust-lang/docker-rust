@@ -40,12 +40,6 @@ jobs:
             context: stable/alpine/3.24
           - name: alpine3.25
             context: stable/alpine/3.25
-          - name: ubuntu-22.04
-            context: stable/ubuntu/22.04
-          - name: ubuntu-24.04
-            context: stable/ubuntu/24.04
-          - name: ubuntu-26.04
-            context: stable/ubuntu/26.04
 #VERSIONS
     name: ${{ matrix.name }}
     steps:
