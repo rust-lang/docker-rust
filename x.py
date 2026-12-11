@@ -134,53 +134,6 @@ alpine_releases = [
     AlpineRelease("3.25", is_latest=True),
 ]
 
-UbuntuArch = namedtuple("UbuntuArch", ["bashbrew", "dpkg", "qemu", "rust"])
-
-ubuntu_arches = [
-    UbuntuArch("amd64", "amd64", "linux/amd64", "x86_64-unknown-linux-gnu"),
-    UbuntuArch("arm64v8", "arm64", "linux/arm64", "aarch64-unknown-linux-gnu"),
-    UbuntuArch("ppc64le", "ppc64el", "linux/ppc64le", "powerpc64le-unknown-linux-gnu"),
-    UbuntuArch("riscv64", "riscv64", "linux/riscv64", "riscv64gc-unknown-linux-gnu"),
-    UbuntuArch("s390x", "s390x", "linux/s390x", "s390x-unknown-linux-gnu"),
-]
-
-
-class UbuntuRelease(NamedTuple):
-    name: str
-    version: str
-    is_latest: bool = False
-
-    @property
-    def arches(self) -> list[UbuntuArch]:
-        # Official Images dropped support for `riscv64` on Ubuntu 25.10+
-        ver = tuple(map(int, self.version.split(".")))
-        return [
-            arch
-            for arch in ubuntu_arches
-            if not (arch.bashbrew == "riscv64" and ver >= (25, 10))
-        ]
-
-    def tags(self) -> list[str]:
-        aliases = [f"ubuntu-{self.name}", f"ubuntu-{self.version}"]
-        if self.is_latest:
-            aliases.append("ubuntu")
-
-        tags = []
-        for alias in aliases:
-            tags.extend(f"{version_tag}-{alias}" for version_tag in version_tags())
-            tags.append(alias)
-        return tags
-
-    def folder(self, rust_channel: Channel) -> str:
-        return f"{rust_channel.name}/ubuntu/{self.version}"
-
-
-ubuntu_releases = [
-    UbuntuRelease("jammy", "22.04"),
-    UbuntuRelease("noble", "24.04"),
-    UbuntuRelease("resolute", "26.04", is_latest=True),
-]
-
 
 def rustup_hash(arch):
     url = f"https://static.rust-lang.org/rustup/archive/{rustup_version}/{arch}/rustup-init.sha256"
@@ -238,23 +191,6 @@ def update_alpine():
                 "Dockerfile-alpine.template",
                 channel.rust_version,
                 release.version,
-                arch_cases_str,
-                f"{release.folder(channel)}/Dockerfile",
-            )
-
-
-def update_ubuntu():
-    for release in ubuntu_releases:
-        arch_cases_str = arch_cases_start("$(dpkg --print-architecture)")
-        for ubuntu_arch in release.arches:
-            arch_cases_str += arch_case(ubuntu_arch.dpkg, ubuntu_arch.rust)
-        arch_cases_str += arch_cases_end()
-
-        for channel in supported_channels:
-            render_template(
-                "Dockerfile-debian.template",
-                channel.rust_version,
-                release.name,
                 arch_cases_str,
                 f"{release.folder(channel)}/Dockerfile",
             )
@@ -330,10 +266,6 @@ def update_ci():
         versions += f"          - name: alpine{release.version}\n"
         versions += f"            context: {release.folder(stable)}\n"
 
-    for release in ubuntu_releases:
-        versions += f"          - name: ubuntu-{release.version}\n"
-        versions += f"            context: {release.folder(stable)}\n"
-
     marker = "#VERSIONS\n"
     split = rendered.split(marker)
     rendered = split[0] + marker + versions + marker + split[2]
@@ -351,11 +283,6 @@ def update_mirror_stable_ci():
         for tag in release.tags():
             versions += f"              {tag}\n"
 
-    for release in ubuntu_releases:
-        versions += f"          - name: ubuntu-{release.version}\n"
-        versions += "            tags: |\n"
-        for tag in release.tags():
-            versions += f"              {tag}\n"
     for release in debian_releases:
         versions += f"          - name: {release.name}\n"
         versions += "            tags: |\n"
@@ -398,23 +325,6 @@ def update_nightly_ci():
         versions += "            tags: |\n"
         for tag in tags:
             versions += f"              {tag}-slim\n"
-
-    for release in ubuntu_releases:
-        platforms = ",".join(arch.qemu for arch in release.arches)
-
-        tags = [
-            f"nightly-ubuntu-{release.name}",
-            f"nightly-ubuntu-{release.version}",
-        ]
-        if release.is_latest:
-            tags.append("nightly-ubuntu")
-
-        versions += f"          - name: ubuntu-{release.version}\n"
-        versions += f"            context: {release.folder(nightly)}\n"
-        versions += f"            platforms: {platforms}\n"
-        versions += "            tags: |\n"
-        for tag in tags:
-            versions += f"              {tag}\n"
 
     for release in alpine_releases:
         platforms = ",".join(arch.qemu for arch in alpine_arches)
@@ -489,14 +399,6 @@ GitFetch: refs/heads/main
             f"{release.slim_folder(stable)}",
         )
 
-    for release in ubuntu_releases:
-        bashbrews = [a.bashbrew for a in release.arches]
-
-        library += single_library(
-            release.tags(),
-            bashbrews,
-            release.folder(stable),
-        )
     for release in alpine_releases:
         library += single_library(
             release.tags(),
@@ -535,7 +437,6 @@ if __name__ == "__main__":
 
         update_debian()
         update_alpine()
-        update_ubuntu()
         update_ci()
         update_mirror_stable_ci()
         update_nightly_ci()
