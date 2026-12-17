@@ -18,19 +18,19 @@ RUN set -eux; \
     case "$arch" in \
         'x86_64') \
             rustArch='x86_64-unknown-linux-musl'; \
-            rustupSha256='1552169aba2836777136ccff7a381e95c17233b5d8250cd5e10ae3cb971bfcfc'; \
+            rustupSha256='a397e77f0ad7c5238e11a33ac1b3dfe93afe226fe58eea5193b137046c9e1fce'; \
             ;; \
         'aarch64') \
             rustArch='aarch64-unknown-linux-musl'; \
-            rustupSha256='956deacdc27ab82ae7ac821d5d3e9e95e4795d476d17efe99743bb8531ca1031'; \
+            rustupSha256='d1a89ace81f633bc00a712e34a95fb4131609ac7f1f1719657742709b18116c7'; \
             ;; \
         'ppc64le') \
             rustArch='powerpc64le-unknown-linux-musl'; \
-            rustupSha256='334e1e79626a20a31f5cbc4d16e0386b280cc77e46da90bf5db68045b2012a74'; \
+            rustupSha256='311d984cabee8b21d34c16fe25ea377b7642b33b51689cca89afe1da0bf0a5cd'; \
             ;; \
         'riscv64') \
             rustArch='riscv64gc-unknown-linux-musl'; \
-            rustupSha256='3d87288288b166938b770e86a96f412b21413465b093ebee1efa71c6b9efd294'; \
+            rustupSha256='08d450900e33b79fbfbca22717f109f6b71425533868592efe953b92bd2face7'; \
             ;; \
         *) \
             echo >&2 "unsupported architecture: $arch"; \
@@ -38,7 +38,7 @@ RUN set -eux; \
             ;; \
     esac; \
     \
-    url="https://static.rust-lang.org/rustup/archive/1.29.3/${rustArch}/rustup-init"; \
+    url="https://static.rust-lang.org/rustup/archive/1.29.4/${rustArch}/rustup-init"; \
     wget "$url"; \
     echo "${rustupSha256} *rustup-init" | sha256sum -c -; \
     \
